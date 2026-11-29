@@ -1,0 +1,7 @@
+{
+  "Settings": {
+    "BaseUrl": "https://www.epam.com/",
+    "ImplicitWait": 2,
+    "ExplicitWait": 10
+  }
+}
