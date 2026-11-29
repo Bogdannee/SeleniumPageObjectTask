@@ -1,17 +1,14 @@
-﻿using Microsoft.Extensions.Configuration;
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 using SeleniumWebDriverTask.Pages;
-// чтобы не было конфликта с Microsoft.Testing.Platform.Configurations.IConfigurationRoot
 
 namespace SeleniumWebDriverTask
 {
     [TestFixture]
     public class PracticalTests
     {
-        private string baseUrl;
         private IWebDriver driver;
         private string downloadDir;
 
@@ -19,7 +16,8 @@ namespace SeleniumWebDriverTask
         public void SetUp()
         {
             // Своя папка загрузок на каждый тест: старые файлы не дадут ложный успех
-            downloadDir = Path.Combine(Path.GetTempPath(), "selenium_downloads_" + Guid.NewGuid());
+            downloadDir = System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(), "selenium_downloads_" + Guid.NewGuid());
             Directory.CreateDirectory(downloadDir);
 
             var options = new ChromeOptions();
@@ -44,18 +42,20 @@ namespace SeleniumWebDriverTask
                 Directory.Delete(downloadDir, recursive: true);
         }
 
-        // Шаги 1-4: полная цепочка, нужна одному тесту
+        // ---------- Помощники ----------
+
+        // Шаги 1-4: полная цепочка Home -> Careers -> Job search (нужна одному тесту)
         private JobSearchPage OpenJobSearchPageViaNavigation()
         {
             var home = new HomePage(driver).Open();
             home.AcceptCookies();
 
             var searchPage = home.GoToCareers().StartSearch();
-            searchPage.AcceptCookies();
+            searchPage.AcceptCookies();   // баннер появляется и на странице поиска
             return searchPage;
         }
 
-        // Прямой вход: быстрее и не зависит от Home и Careers
+        // Прямой вход на страницу поиска: быстрее и не зависит от Home и Careers
         private JobSearchPage OpenJobSearchPage()
         {
             var searchPage = new JobSearchPage(driver).Open();
@@ -63,12 +63,12 @@ namespace SeleniumWebDriverTask
             return searchPage;
         }
 
-        // ---------- Задания #1-#2: поиск вакансии через Page Object ----------
+        // ---------- Задания #1-#2: поиск вакансии ----------
 
         [Test]
         public void Navigation_To_Job_Search_Page_Test()
         {
-            var searchPage = OpenJobSearchPage();
+            var searchPage = OpenJobSearchPageViaNavigation();
 
             Assert.That(searchPage.GetKeywordValue(), Is.Empty,
                 "Job search page should open with an empty keyword field.");
@@ -84,7 +84,8 @@ namespace SeleniumWebDriverTask
             Assert.That(searchPage.GetKeywordValue(), Is.Empty, "Keyword field was not cleared.");
 
             searchPage.EnterKeyword(keyword);
-            Assert.That(searchPage.GetKeywordValue(), Is.EqualTo(keyword));
+            Assert.That(searchPage.GetKeywordValue(), Is.EqualTo(keyword),
+                "Keyword field does not contain the typed keyword.");
         }
 
         [TestCase("Ukraine", "C#")]
@@ -124,7 +125,7 @@ namespace SeleniumWebDriverTask
             home.AcceptCookies();
             home.DownloadCodeOfConduct();
 
-            var fullPath = Path.Combine(downloadDir, expectedFileName);
+            var fullPath = System.IO.Path.Combine(downloadDir, expectedFileName);
 
             // Ждём файл, пока он не появится и не исчезнет временный .crdownload
             var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(30));
@@ -133,7 +134,7 @@ namespace SeleniumWebDriverTask
 
             Assert.That(File.Exists(fullPath), Is.True,
                 $"File '{expectedFileName}' was not downloaded. Files in folder: " +
-                string.Join(", ", Directory.GetFiles(downloadDir).Select(Path.GetFileName)));
+                string.Join(", ", Directory.GetFiles(downloadDir).Select(System.IO.Path.GetFileName)));
         }
 
         // ---------- Задание #4: название статьи и карусель ----------

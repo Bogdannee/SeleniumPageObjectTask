@@ -8,7 +8,7 @@ namespace SeleniumWebDriverTask
         private static readonly IConfigurationRoot Config = new ConfigurationBuilder()
             .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-            .Build();
+            .Build(); 
 
         public static string BaseUrl => Config["Settings:BaseUrl"]
             ?? throw new InvalidOperationException("Settings:BaseUrl is missing in appsettings.json");
