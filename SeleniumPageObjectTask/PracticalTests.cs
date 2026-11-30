@@ -139,8 +139,8 @@ namespace SeleniumWebDriverTask
 
         // ---------- Задание #4: название статьи и карусель ----------
 
+        [TestCase(1)]
         [TestCase(2)]
-        [TestCase(3)]
         public void Article_Title_Matches_Carousel_Test(int swipes)
         {
             var home = new HomePage(driver).Open();

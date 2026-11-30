@@ -7,11 +7,11 @@ namespace SeleniumWebDriverTask.Pages
         public const string Path = "insights";
         // ПРОВЕРИТЬ все три локатора по реальному HTML карусели
         private static readonly By NextArrow = By.CssSelector(
-            "[class*='carousel'] button[aria-label*='Next' i], [class*='slider'] button[aria-label*='Next' i]");
+            "div.slider.section:first-child button.slider__right-arrow");
         private static readonly By ActiveSlideTitle = By.CssSelector(
-            "[class*='slide'][class*='active'] h2, [class*='slide'][class*='active'] h3");
-        private static readonly By ActiveSlideReadMore = By.XPath(
-            "//*[contains(@class,'slide') and contains(@class,'active')]//a[contains(., 'Read More') or contains(., 'Read more')]");
+            "div.slider.section:first-child div.owl-item.active div.text p");
+        private static readonly By ActiveSlideReadMore = By.CssSelector(
+            "div.slider.section:first-child div.owl-item.active a.link-with-bottom-arrow");
 
         public InsightsPage(IWebDriver driver) : base(driver) { }
 
