@@ -109,7 +109,7 @@ namespace SeleniumWebDriverTask
                 .SelectRemote()
                 .EnterKeyword(keyword)
                 .ClickSearch()
-                .ScrollToLastJob()     // Actions API: прокрутка колесом мыши
+                .ScrollToLastJob()
                 .OpenLastJob();
 
             Assert.That(jobPage.GetMainText(), Does.Contain(keyword).IgnoreCase,
