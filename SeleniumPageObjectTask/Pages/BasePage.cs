@@ -7,6 +7,7 @@ namespace SeleniumWebDriverTask.Pages
     public abstract class BasePage
     {
         private static readonly By CookieAcceptButton = By.Id("onetrust-accept-btn-handler");
+        private static readonly By CookieAcceptBanner = By.Id("onetrust-banner-sdk");
 
         protected readonly IWebDriver Driver;
         protected readonly WebDriverWait Wait;
@@ -23,9 +24,22 @@ namespace SeleniumWebDriverTask.Pages
         // Cookie-баннер появляется на нескольких страницах, поэтому метод в базовом классе
         public void AcceptCookies()
         {
-            var button = Wait.Until(d => d.FindElements(CookieAcceptButton)
-                .FirstOrDefault(e => e.Displayed && e.Enabled));
-            Js.ExecuteScript("arguments[0].click();", button);
+            Wait.IgnoreExceptionTypes(typeof(ElementClickInterceptedException),
+                          typeof(StaleElementReferenceException));
+
+            Wait.Until(d =>
+            {
+                var button = d.FindElements(CookieAcceptButton)
+                    .FirstOrDefault(e => e.Displayed && e.Enabled);
+                if (button == null)
+                    return false;       // баннер ещё не появился
+
+                button.Click();         // если перехвачен, исключение игнорируется и будет повтор
+                return true;
+            });
+
+            // Ждём, пока баннер реально исчезнет: иначе его скрипт может забрать фокус или он перекроет элементы внизу страницы
+            Wait.Until(d => !d.FindElements(CookieAcceptBanner).Any(e => e.Displayed));
         }
 
         // Открывает страницу по базовому адресу из конфига и относительному пути страницы
