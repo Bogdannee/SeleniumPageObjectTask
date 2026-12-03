@@ -28,8 +28,6 @@ namespace SeleniumWebDriverTask.Pages
         {
             var input = Wait.Until(d => d.FindElement(LocationInput));
 
-            // Ставим поле в центр экрана: иначе при открытии меню страница прокручивается,
-            // и react-select сразу закрывает меню (подтверждено логом событий)
             Js.ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", input);
 
             input.SendKeys(location);
@@ -69,7 +67,6 @@ namespace SeleniumWebDriverTask.Pages
 
         public bool IsLastJobDisplayed() => WaitVisible(LastJobLink).Displayed;
 
-        // Прокрутка колесом мыши через Actions API
         public JobSearchPage ScrollToLastJob()
         {
             ScrollTo(WaitVisible(LastJobLink));
@@ -78,7 +75,6 @@ namespace SeleniumWebDriverTask.Pages
 
         public JobDetailsPage OpenLastJob()
         {
-            // Элемент ищем заново: после прокрутки список мог подгрузиться
             var lastJob = WaitVisible(LastJobLink);
             new Actions(Driver).MoveToElement(lastJob).Click().Perform();
             return new JobDetailsPage(Driver);

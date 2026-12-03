@@ -4,7 +4,6 @@ namespace SeleniumWebDriverTask.Pages
 {
     public class ArticlePage : BasePage
     {
-        // Варианты расположения заголовка, в порядке приоритета
         private static readonly By[] TitleLocators =
         {
             By.TagName("h1"),
@@ -13,7 +12,6 @@ namespace SeleniumWebDriverTask.Pages
 
         public ArticlePage(IWebDriver driver) : base(driver) { }
 
-        // Ждём, пока хотя бы один из вариантов даст непустой видимый текст
         public string GetTitle()
         {
             return Wait.Until(d =>
@@ -25,7 +23,7 @@ namespace SeleniumWebDriverTask.Pages
                     if (element != null)
                         return element.Text.Trim();
                 }
-                return null; // ничего не нашли, Wait повторит попытку
+                return null;
             });
         }
     }

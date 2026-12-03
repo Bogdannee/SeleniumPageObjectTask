@@ -2,7 +2,6 @@
 
 namespace SeleniumWebDriverTask
 {
-    // Читает appsettings.json один раз и отдаёт настройки тестам и страницам
     public static class TestSettings
     {
         private static readonly IConfigurationRoot Config = new ConfigurationBuilder()

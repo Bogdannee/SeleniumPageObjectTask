@@ -8,7 +8,6 @@ namespace SeleniumWebDriverTask.Pages
 
         public JobDetailsPage(IWebDriver driver) : base(driver) { }
 
-        // Ждём загрузки страницы вакансии и возвращаем её текст
         public string GetMainText() => WaitVisible(MainContent).Text;
     }
 }

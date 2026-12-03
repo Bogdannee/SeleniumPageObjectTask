@@ -4,15 +4,13 @@ namespace SeleniumWebDriverTask.Pages
 {
     public class HomePage : BasePage
     {
-        public const string Path = "";   // главная = baseUrl
+        public const string Path = "";
         private static readonly By CareersLink = By.XPath(
             "//ul[contains(@class, 'top-navigation__row')]//descendant::a[contains(@class, 'top-navigation__item-link') and text()='Careers']");
 
-        // ПРОВЕРИТЬ: по аналогии с Careers, текст пункта меню 'Insights'
         private static readonly By InsightsLink = By.XPath(
             "//ul[contains(@class, 'top-navigation__row')]//descendant::a[contains(@class, 'top-navigation__item-link') and text()='Insights']");
 
-        // ПРОВЕРИТЬ: ссылка в футере
         private static readonly By CodeOfConductLink = By.XPath(
             "//footer//a[contains(normalize-space(), 'Code of Ethical Conduct')]");
 
@@ -36,7 +34,6 @@ namespace SeleniumWebDriverTask.Pages
             return new InsightsPage(Driver);
         }
 
-        // Задание #3, шаги 2-3: прокрутка до футера и клик по ссылке
         public HomePage DownloadCodeOfConduct()
         {
             var link = Wait.Until(d => d.FindElement(CodeOfConductLink));

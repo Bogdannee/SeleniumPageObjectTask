@@ -13,7 +13,6 @@ namespace SeleniumWebDriverTask.Pages
         protected readonly WebDriverWait Wait;
         protected readonly IJavaScriptExecutor Js;
 
-        // Драйвер передаётся через конструктор: страницы сами его не создают
         protected BasePage(IWebDriver driver)
         {
             Driver = driver;
@@ -21,7 +20,6 @@ namespace SeleniumWebDriverTask.Pages
             Wait = new WebDriverWait(driver, TestSettings.ExplicitWait);
         }
 
-        // Cookie-баннер появляется на нескольких страницах, поэтому метод в базовом классе
         public void AcceptCookies()
         {
             Wait.IgnoreExceptionTypes(typeof(ElementClickInterceptedException),
@@ -32,27 +30,24 @@ namespace SeleniumWebDriverTask.Pages
                 var button = d.FindElements(CookieAcceptButton)
                     .FirstOrDefault(e => e.Displayed && e.Enabled);
                 if (button == null)
-                    return false;       // баннер ещё не появился
+                    return false;
 
-                button.Click();         // если перехвачен, исключение игнорируется и будет повтор
+                button.Click();
                 return true;
             });
 
-            // Ждём, пока баннер реально исчезнет: иначе его скрипт может забрать фокус или он перекроет элементы внизу страницы
             Wait.Until(d => !d.FindElements(CookieAcceptBanner).Any(e => e.Displayed));
         }
 
-        // Открывает страницу по базовому адресу из конфига и относительному пути страницы
+        // Opens a page using the base address from the config and the relative path of the page.
         protected void Navigate(string path)
         {
             Driver.Url = new Uri(new Uri(TestSettings.BaseUrl), path).ToString();
         }
 
-        // Ждём, пока элемент появится и станет видимым
         protected IWebElement WaitVisible(By locator) =>
             Wait.Until(d => d.FindElements(locator).FirstOrDefault(e => e.Displayed));
 
-        // Прокрутка колесом мыши до элемента через Actions API
         protected void ScrollTo(IWebElement element)
         {
             new Actions(Driver).ScrollToElement(element).Perform();
