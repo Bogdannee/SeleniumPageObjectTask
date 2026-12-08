@@ -1,7 +1,9 @@
 ﻿using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
+using SeleniumWebDriverTask.Infrastructure;
 using SeleniumWebDriverTask.Pages;
 
 namespace SeleniumWebDriverTask
@@ -19,19 +21,15 @@ namespace SeleniumWebDriverTask
                 System.IO.Path.GetTempPath(), "selenium_downloads_" + Guid.NewGuid());
             Directory.CreateDirectory(downloadDir);
 
-            var options = new ChromeOptions();
-            options.AddUserProfilePreference("download.default_directory", downloadDir);
-            options.AddUserProfilePreference("download.prompt_for_download", false);
-            options.AddUserProfilePreference("plugins.always_open_pdf_externally", true);
-
-            driver = new ChromeDriver(options);
-            driver.Manage().Window.Maximize();
-            driver.Manage().Timeouts().ImplicitWait = TestSettings.ImplicitWait;
+            driver = DriverFactory.Create(TestSettings.Browser, downloadDir);
         }
 
         [TearDown]
         public void TearDown()
         {
+            if (driver != null && TestContext.CurrentContext.Result.Outcome.Status == TestStatus.Failed)
+                ScreenshotHelper.Save(driver, TestContext.CurrentContext.Test.Name);
+
             driver?.Quit();
             driver?.Dispose();
 
@@ -42,29 +40,28 @@ namespace SeleniumWebDriverTask
         private JobSearchPage OpenJobSearchPageViaNavigation()
         {
             var home = new HomePage(driver).Open();
-            home.AcceptCookies();
+            home.Cookies.Accept();
 
-            var searchPage = home.GoToCareers().StartSearch();
-            searchPage.AcceptCookies();
+            var searchPage = home.Header.GoToCareers().StartSearch();
+            searchPage.Cookies.Accept();
             return searchPage;
         }
 
         private JobSearchPage OpenJobSearchPage()
         {
             var searchPage = new JobSearchPage(driver).Open();
-            searchPage.AcceptCookies();
+            searchPage.Cookies.Accept();
             return searchPage;
         }
 
         // Task 1-2
-
         [Test]
         public void Navigation_To_Job_Search_Page_Test()
         {
             var searchPage = OpenJobSearchPageViaNavigation();
 
-            Assert.That(searchPage.GetKeywordValue(), Is.Empty,
-                "Job search page should open with an empty keyword field.");
+            Assert.That(searchPage.IsOpened(), Is.True,
+                $"Job search page was not opened. Actual URL: {driver.Url}");
         }
 
         [TestCase("temporary text", "Automation")]
@@ -114,30 +111,25 @@ namespace SeleniumWebDriverTask
         public void File_Download_Test(string expectedFileName)
         {
             var home = new HomePage(driver).Open();
-            home.AcceptCookies();
-            home.DownloadCodeOfConduct();
+            home.Cookies.Accept();
+            home.Footer.ClickCodeOfConduct();
 
-            var fullPath = System.IO.Path.Combine(downloadDir, expectedFileName);
+            var downloaded = DownloadHelper.WaitForFile(downloadDir, expectedFileName);
 
-            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(30));
-            wait.Until(_ => File.Exists(fullPath)
-                            && !Directory.GetFiles(downloadDir, "*.crdownload").Any());
-
-            Assert.That(File.Exists(fullPath), Is.True,
-                $"File '{expectedFileName}' was not downloaded. Files in folder: " +
-                string.Join(", ", Directory.GetFiles(downloadDir).Select(System.IO.Path.GetFileName)));
+            Assert.That(downloaded, Is.True,
+                $"File '{expectedFileName}' was not downloaded. " +
+                $"Files in folder: {DownloadHelper.ListFiles(downloadDir)}");
         }
 
         // Task 4
-
         [TestCase(1)]
         [TestCase(2)]
         public void Article_Title_Matches_Carousel_Test(int swipes)
         {
             var home = new HomePage(driver).Open();
-            home.AcceptCookies();
+            home.Cookies.Accept();
 
-            var insights = home.GoToInsights().SwipeCarousel(swipes);
+            var insights = home.Header.GoToInsights().SwipeCarousel(swipes);
 
             var titleInCarousel = insights.GetActiveSlideTitle();
             var article = insights.OpenActiveArticle();

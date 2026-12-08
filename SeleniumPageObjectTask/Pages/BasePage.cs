@@ -1,56 +1,25 @@
 ﻿using OpenQA.Selenium;
-using OpenQA.Selenium.Interactions;
-using OpenQA.Selenium.Support.UI;
+using SeleniumWebDriverTask.Components;
+using SeleniumWebDriverTask.Core;
 
 namespace SeleniumWebDriverTask.Pages
 {
-    public abstract class BasePage
+    public abstract class BasePage : UiObject
     {
-        private static readonly By CookieAcceptButton = By.Id("onetrust-accept-btn-handler");
-        private static readonly By CookieAcceptBanner = By.Id("onetrust-banner-sdk");
+        public CookieBanner Cookies { get; }
+        public Header Header { get; }
+        public Footer Footer { get; }
 
-        protected readonly IWebDriver Driver;
-        protected readonly WebDriverWait Wait;
-        protected readonly IJavaScriptExecutor Js;
-
-        protected BasePage(IWebDriver driver)
+        protected BasePage(IWebDriver driver) : base(driver)
         {
-            Driver = driver;
-            Js = (IJavaScriptExecutor)driver;
-            Wait = new WebDriverWait(driver, TestSettings.ExplicitWait);
+            Cookies = new CookieBanner(driver);
+            Header = new Header(driver);
+            Footer = new Footer(driver);
         }
 
-        public void AcceptCookies()
-        {
-            Wait.IgnoreExceptionTypes(typeof(ElementClickInterceptedException),
-                          typeof(StaleElementReferenceException));
-
-            Wait.Until(d =>
-            {
-                var button = d.FindElements(CookieAcceptButton)
-                    .FirstOrDefault(e => e.Displayed && e.Enabled);
-                if (button == null)
-                    return false;
-
-                button.Click();
-                return true;
-            });
-
-            Wait.Until(d => !d.FindElements(CookieAcceptBanner).Any(e => e.Displayed));
-        }
-
-        // Opens a page using the base address from the config and the relative path of the page.
         protected void Navigate(string path)
         {
             Driver.Url = new Uri(new Uri(TestSettings.BaseUrl), path).ToString();
-        }
-
-        protected IWebElement WaitVisible(By locator) =>
-            Wait.Until(d => d.FindElements(locator).FirstOrDefault(e => e.Displayed));
-
-        protected void ScrollTo(IWebElement element)
-        {
-            new Actions(Driver).ScrollToElement(element).Perform();
         }
     }
 }

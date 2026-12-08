@@ -4,6 +4,9 @@ namespace SeleniumWebDriverTask
 {
     public static class TestSettings
     {
+        public static string Browser => Config["Settings:Browser"] ?? "Chrome";
+        public static TimeSpan DownloadWait => ReadSeconds("Settings:DownloadWait");
+
         private static readonly IConfigurationRoot Config = new ConfigurationBuilder()
             .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)

@@ -1,14 +1,13 @@
 ﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using SeleniumWebDriverTask.Components;
 
 namespace SeleniumWebDriverTask.Pages
 {
     public class JobSearchPage : BasePage
     {
-        public const string Path = "careers/job-listings";
-
-        private static readonly By LocationInput =
-            By.CssSelector("div[data-testid='country-dropdown'] input.dropdown__input");
+        public const string Path = "https://careers.epam.com/en/jobs";
+        private const string PathSuffix = "/jobs";
         private static readonly By KeywordInput = By.XPath("//input[@data-testid='search-input']");
         private static readonly By RemoteLabel = By.XPath(
             "//div[not(@data-testid = 'mobile-filter-item')]/fieldset[@aria-labelledby='Workplace type-filter-title']//label[contains(@for, 'checkbox-vacancy_type-Remote')]");
@@ -16,7 +15,12 @@ namespace SeleniumWebDriverTask.Pages
         private static readonly By LastJobLink = By.CssSelector(
             "div[class^='JobCard_panel_']:last-child a[data-testid='job-card-link']");
 
-        public JobSearchPage(IWebDriver driver) : base(driver) { }
+        public LocationDropdown Location { get; }
+
+        public JobSearchPage(IWebDriver driver) : base(driver)
+        {
+            Location = new LocationDropdown(driver);
+        }
 
         public JobSearchPage Open()
         {
@@ -26,21 +30,13 @@ namespace SeleniumWebDriverTask.Pages
 
         public JobSearchPage SelectLocation(string location)
         {
-            var input = Wait.Until(d => d.FindElement(LocationInput));
-
-            Js.ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", input);
-
-            input.SendKeys(location);
-
-            var option = Wait.Until(d => d.FindElement(
-                By.XPath($"//div[@role='listbox']//div[contains(., '{location}')]")));
-            option.Click();
+            Location.Select(location);
             return this;
         }
 
         public JobSearchPage SelectRemote()
         {
-            WaitVisible(RemoteLabel).Click();
+            ClickWhenReady(RemoteLabel);
             return this;
         }
 
@@ -65,7 +61,7 @@ namespace SeleniumWebDriverTask.Pages
             return this;
         }
 
-        public bool IsLastJobDisplayed() => WaitVisible(LastJobLink).Displayed;
+        public bool IsLastJobDisplayed() => IsVisibleWithin(LastJobLink);
 
         public JobSearchPage ScrollToLastJob()
         {
@@ -78,6 +74,22 @@ namespace SeleniumWebDriverTask.Pages
             var lastJob = WaitVisible(LastJobLink);
             new Actions(Driver).MoveToElement(lastJob).Click().Perform();
             return new JobDetailsPage(Driver);
+        }
+
+        public bool IsOpened()
+        {
+            try
+            {
+                Wait.Until(d => new Uri(d.Url).AbsolutePath
+                    .TrimEnd('/')
+                    .EndsWith(PathSuffix, StringComparison.OrdinalIgnoreCase));
+            }
+            catch (WebDriverTimeoutException)
+            {
+                return false;
+            }
+
+            return IsVisibleWithin(KeywordInput);
         }
     }
 }
