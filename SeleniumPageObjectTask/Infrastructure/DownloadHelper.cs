@@ -27,6 +27,14 @@ namespace SeleniumWebDriverTask.Infrastructure
             }
         }
 
+        public static string SaveCopy(string downloadDir, string fileName, string targetDir)
+        {
+            Directory.CreateDirectory(targetDir);
+            var target = Path.Combine(targetDir, fileName);
+            File.Copy(Path.Combine(downloadDir, fileName), target, overwrite: true);
+            return target;
+        }
+
         public static string ListFiles(string downloadDir) =>
             Directory.Exists(downloadDir)
                 ? string.Join(", ", Directory.GetFiles(downloadDir).Select(Path.GetFileName))

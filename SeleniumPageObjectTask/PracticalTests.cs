@@ -119,6 +119,15 @@ namespace SeleniumWebDriverTask
             Assert.That(downloaded, Is.True,
                 $"File '{expectedFileName}' was not downloaded. " +
                 $"Files in folder: {DownloadHelper.ListFiles(downloadDir)}");
+
+            var savedPath = DownloadHelper.SaveCopy(
+                downloadDir, expectedFileName,
+                System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory, "Downloads"));
+
+            var size = new FileInfo(savedPath).Length;
+            TestContext.WriteLine($"File downloaded: {savedPath} ({size} bytes)");
+
+            Assert.That(size, Is.GreaterThan(0), "Downloaded file is empty.");
         }
 
         // Task 4
