@@ -21,6 +21,8 @@ namespace SeleniumWebDriverTask.Components
             var option = Wait.Until(d => d.FindElement(
                 By.XPath($"//div[@role='listbox']//div[contains(., '{location}')]")));
             option.Click();
+            Wait.Until(d => d.FindElements(By.CssSelector("[data-testid='country-dropdown'] [data-testid='dropdown-value']"))
+            .Any(e => e.Text.Contains(location, StringComparison.OrdinalIgnoreCase)));
         }
     }
 }

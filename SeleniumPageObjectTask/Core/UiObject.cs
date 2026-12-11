@@ -25,24 +25,9 @@ namespace SeleniumWebDriverTask.Core
             new Actions(Driver).ScrollToElement(element).Perform();
         }
 
-        protected void ClickWhenReady(By locator)
-        {
-            var wait = new WebDriverWait(Driver, TestSettings.ExplicitWait);
-            wait.IgnoreExceptionTypes(
-                typeof(StaleElementReferenceException),
-                typeof(ElementClickInterceptedException),
-                typeof(ElementNotInteractableException));
-
-            wait.Until(d =>
-            {
-                var element = d.FindElements(locator).FirstOrDefault(e => e.Displayed);
-                if (element == null)
-                    return false;
-
-                element.Click();
-                return true;
-            });
-        }
+        protected IWebElement WaitClickable(By locator) =>
+            Wait.Until(d => d.FindElements(locator)
+                .FirstOrDefault(e => e.Displayed && e.Enabled));
 
         protected bool IsVisibleWithin(By locator)
         {

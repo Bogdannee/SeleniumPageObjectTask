@@ -36,7 +36,7 @@ namespace SeleniumWebDriverTask.Pages
 
         public JobSearchPage SelectRemote()
         {
-            ClickWhenReady(RemoteLabel);
+            WaitClickable(RemoteLabel);
             return this;
         }
 
